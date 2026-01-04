@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>レトロシューティング（スマホ対応）</title>
+  <meta name="viewport"
+        content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      touch-action: none; /* ジェスチャースクロール防止 */
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: "monospace";
+      color: #fff;
+    }
+
+    /* 横画面前提のレイアウト（縦持ちでも中身は横比率で表示） */
+    #wrapper {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: #000;
+    }
+
+    /* 上：ゲーム画面エリア（キャンバス） */
+    #gameArea {
+      position: relative;
+      flex: 1 1 auto;
+      background: radial-gradient(circle at 50% 50%, #001022 0%, #000000 70%);
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    /* 下：スマホ用操作UIバー */
+    #touchUI {
+      position: relative;
+      flex: 0 0 120px;
+      background: #111;
+      border-top: 2px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      user-select: none;
+    }
+
+    /* 左の十字キー */
+    #dpad {
+      position: relative;
+      width: 110px;
+      height: 110px;
+    }
+    .dpad-btn {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: #333;
+      border-radius: 8px;
+      border: 2px solid #777;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+    }
+    .dpad-btn.active {
+      background: #00aaff;
+      border-color: #fff;
+    }
+    .dpad-up    { left: 35px; top: 0;    }
+    .dpad-down  { left: 35px; bottom: 0; }
+    .dpad-left  { left: 0;    top: 35px; }
+    .dpad-right { right: 0;   top: 35px; }
+
+    /* 右側：発射ボタン */
+    #shootBtn {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: #333;
+      border: 3px solid #ffcc00;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffcc00;
+      font-size: 20px;
+    }
+    #shootBtn.active {
+      background: #ffcc00;
+      color: #000;
+    }
+
+    /* 中央は空けてゲーム画面と重ならない補助スペース */
+    #touchSpacer {
+      flex: 1 1 auto;
+    }
+  </style>
+</head>
+<body>
+<div id="wrapper">
+  <div id="gameArea">
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <!-- スマホ用操作UI -->
+  <div id="touchUI">
+    <div id="dpad">
+      <div class="dpad-btn dpad-up"    data-dir="up">▲</div>
+      <div class="dpad-btn dpad-down"  data-dir="down">▼</div>
+      <div class="dpad-btn dpad-left"  data-dir="left">◀</div>
+      <div class="dpad-btn dpad-right" data-dir="right">▶</div>
+    </div>
+    <div id="touchSpacer"></div>
+    <div id="shootBtn">SHOT</div>
+  </div>
+</div>
+
+<!-- 効果音・BGM -->
+<audio id="seShoot" src="発射.mp3" preload="auto"></audio>
+<audio id="seHit" src="攻撃.mp3" preload="auto"></audio>
+<audio id="seHitPlayer" src="攻撃2.mp3" preload="auto"></audio>
+<audio id="bgmGame" src="ゲーム.mp3" preload="auto" loop></audio>
+<audio id="bgmTitle" src="タイトル.mp3" preload="auto" loop></audio>
+<audio id="seClick" src="クリック.mp3" preload="auto"></audio>
+<audio id="seStage" src="ステージ.mp3" preload="auto"></audio>
+<audio id="seGameover" src="ゲームオーバー.mp3" preload="auto"></audio>
+<audio id="seClear" src="ゲームクリア.mp3" preload="auto"></audio>
+<audio id="seHeal" src="回復.mp3" preload="auto"></audio>
+<audio id="seSpeed" src="移動速度.mp3" preload="auto"></audio>
+
+<script src="game.js"></script>
+</body>
+</html>
